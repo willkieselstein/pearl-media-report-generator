@@ -1,0 +1,12 @@
+[
+  {"name": "CM", "full_name": "Chelsea Market", "plays_per_day": 3780, "impressions": 247200},
+  {"name": "BFPL", "full_name": "Brookfield Place", "plays_per_day": 9315, "impressions": 2900581},
+  {"name": "AT", "full_name": "Atlantic Terminal", "plays_per_day": 6885, "impressions": 333500},
+  {"name": "PMX", "full_name": "Midtown Network", "plays_per_day": 15552, "impressions": 7912500},
+  {"name": "SFTC", "full_name": "Salesforce Transit Center", "plays_per_day": 49815, "impressions": 1529244},
+  {"name": "Nash 123", "full_name": "Fifth + Broadway", "plays_per_day": 3888, "impressions": 1651784},
+  {"name": "Nash 9", "full_name": "Assembly Foodhall", "plays_per_day": 4212, "impressions": 7341261},
+  {"name": "Nash Yards", "full_name": "Nashville Yards", "plays_per_day": 6610, "impressions": 3563227},
+  {"name": "MIL", "full_name": "Milwaukee", "plays_per_day": 648, "impressions": 300020},
+  {"name": "LV8", "full_name": "Milwaukee Couture", "plays_per_day": 518, "impressions": 2304178}
+]

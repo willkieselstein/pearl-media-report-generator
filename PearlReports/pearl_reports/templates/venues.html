@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pearl Media · Manage Venues</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --yellow: #F5C300; --yellow-dark: #D4A900; --black: #111; --gray-700: #444; --gray-400: #999; --gray-200: #E8E8E8; --gray-100: #F5F5F5; --white: #fff; --red: #C62828; --radius: 10px; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-100); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-bottom: 60px; }
+  nav { width: 100%; background: var(--black); padding: 0 40px; height: 58px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--yellow); }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-circle { width: 36px; height: 36px; background: var(--yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .logo-text { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+  .nav-link { color: #aaa; font-size: 12px; font-weight: 500; text-decoration: none; }
+  .nav-link:hover { color: var(--yellow); }
+  .container { width: 100%; max-width: 800px; padding: 40px 20px 0; }
+  .page-title { font-size: 26px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+  .page-sub { font-size: 14px; color: var(--gray-400); margin-bottom: 28px; }
+  .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); overflow: hidden; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-header { background: var(--black); padding: 14px 22px; display: flex; align-items: center; gap: 10px; }
+  .card-header-dot { width: 8px; height: 8px; background: var(--yellow); border-radius: 50%; }
+  .card-header h2 { color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--gray-100); }
+  th { padding: 12px 16px; font-size: 11px; font-weight: 600; color: var(--gray-700); text-transform: uppercase; letter-spacing: 0.8px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+  td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--gray-200); color: var(--black); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafafa; }
+  .td-input { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--black); background: transparent; border: 1.5px solid transparent; border-radius: 6px; padding: 5px 8px; width: 100%; outline: none; transition: all 0.15s; }
+  .td-input:focus { border-color: var(--yellow); background: #fffde7; }
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer; transition: all 0.15s; }
+  .btn-save { background: var(--yellow); color: var(--black); }
+  .btn-save:hover { background: var(--yellow-dark); }
+  .btn-delete { background: #ffebee; color: var(--red); }
+  .btn-delete:hover { background: #ffcdd2; }
+  .btn-add { background: var(--yellow); color: var(--black); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; padding: 13px 24px; border: none; border-radius: var(--radius); cursor: pointer; margin-top: 16px; width: 100%; transition: all 0.15s; }
+  .btn-add:hover { background: var(--yellow-dark); }
+  .add-row td { background: #fffde7; }
+  .add-row input { background: white; border: 1.5px solid var(--gray-200); border-radius: 6px; padding: 7px 10px; font-size: 13px; font-family: 'DM Sans', sans-serif; width: 100%; outline: none; }
+  .add-row input:focus { border-color: var(--yellow); }
+  .toast { position: fixed; bottom: 30px; right: 30px; background: var(--black); color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; border-left: 4px solid var(--yellow); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="logo-circle">PEARL</div>
+    <div class="logo-text">PEARL MEDIA</div>
+  </div>
+  <a href="/" class="nav-link">← Back to Report Generator</a>
+</nav>
+
+<div class="container">
+  <div class="page-title">Manage Venues</div>
+  <div class="page-sub">Edit venue data here — changes take effect immediately on the report generator.</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-header-dot"></div><h2>Venue Database</h2></div>
+    <table id="venueTable">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Full Name</th>
+          <th>Guaranteed Plays / Day</th>
+          <th>0+ Impressions (Weekly)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in venues %}
+        <tr data-index="{{ loop.index0 }}">
+          <td><input class="td-input" value="{{ v.name }}" placeholder="Code (e.g. BFPL)"></td>
+          <td><input class="td-input" value="{{ v.full_name }}" placeholder="Full name"></td>
+          <td><input class="td-input" value="{{ v.plays_per_day|int }}" placeholder="Plays per day"></td>
+          <td><input class="td-input" value="{{ '{:,.0f}'.format(v.impressions) }}" placeholder="Impressions"></td>
+          <td style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-save" onclick="saveRow(this)">Save</button>
+            <button class="btn btn-delete" onclick="deleteRow(this)">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr class="add-row" id="addRow">
+          <td><input id="new-name" placeholder="Code (e.g. CM)"></td>
+          <td><input id="new-fullname" placeholder="Full name"></td>
+          <td><input id="new-plays" placeholder="e.g. 9315"></td>
+          <td><input id="new-imp" placeholder="e.g. 2,900,581"></td>
+          <td><button class="btn btn-save" onclick="addVenue()">Add</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Saved</div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function saveRow(btn) {
+  const row = btn.closest('tr');
+  const idx = row.dataset.index;
+  const inputs = row.querySelectorAll('input');
+  const fd = new FormData();
+  fd.append('index', idx);
+  fd.append('name', inputs[0].value);
+  fd.append('full_name', inputs[1].value);
+  fd.append('plays_per_day', inputs[2].value);
+  fd.append('impressions', inputs[3].value);
+  fetch('/venues/update', { method: 'POST', body: fd })
+    .then(() => showToast('✓ Venue saved'));
+}
+
+function deleteRow(btn) {
+  if (!confirm('Delete this venue?')) return;
+  const row = btn.closest('tr');
+  const idx = row.dataset.index;
+  const fd = new FormData();
+  fd.append('index', idx);
+  fetch('/venues/delete', { method: 'POST', body: fd })
+    .then(() => { row.remove(); showToast('Venue deleted'); reindexRows(); });
+}
+
+function reindexRows() {
+  document.querySelectorAll('#venueTable tbody tr[data-index]').forEach((r, i) => r.dataset.index = i);
+}
+
+function addVenue() {
+  const name = document.getElementById('new-name').value.trim();
+  const fullname = document.getElementById('new-fullname').value.trim();
+  const plays = document.getElementById('new-plays').value.trim();
+  const imp = document.getElementById('new-imp').value.trim();
+  if (!name || !fullname || !plays || !imp) { alert('Please fill in all fields'); return; }
+  const fd = new FormData();
+  fd.append('name', name);
+  fd.append('full_name', fullname);
+  fd.append('plays_per_day', plays);
+  fd.append('impressions', imp);
+  fetch('/venues/add', { method: 'POST', body: fd })
+    .then(() => { showToast('✓ Venue added'); setTimeout(() => location.reload(), 800); });
+}
+</script>
+</body>
+</html>

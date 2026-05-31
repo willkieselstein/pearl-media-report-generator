@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pearl Media · Report Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --yellow: #F5C300; --yellow-dark: #D4A900; --black: #111111;
+    --gray-900: #1A1A1A; --gray-700: #444444; --gray-400: #999999;
+    --gray-200: #E8E8E8; --gray-100: #F5F5F5; --white: #FFFFFF;
+    --green: #2E7D32; --red: #C62828; --radius: 10px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-100); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 0 0 60px 0; }
+  nav { width: 100%; background: var(--black); padding: 0 40px; height: 58px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--yellow); }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-circle { width: 36px; height: 36px; background: var(--yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--white); letter-spacing: 0.5px; }
+  .logo-text { color: var(--white); font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .nav-badge { background: var(--yellow); color: var(--black); font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+  .nav-link { color: #aaa; font-size: 12px; font-weight: 500; text-decoration: none; letter-spacing: 0.5px; transition: color 0.15s; }
+  .nav-link:hover { color: var(--yellow); }
+  .container { width: 100%; max-width: 680px; padding: 40px 20px 0; }
+  .page-title { font-size: 26px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+  .page-sub { font-size: 14px; color: var(--gray-400); margin-bottom: 28px; }
+  .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); overflow: hidden; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-header { background: var(--black); padding: 14px 22px; display: flex; align-items: center; gap: 10px; }
+  .card-header-dot { width: 8px; height: 8px; background: var(--yellow); border-radius: 50%; }
+  .card-header h2 { color: var(--white); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+  .card-body { padding: 24px 22px; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-grid.single { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-weight: 600; color: var(--gray-700); letter-spacing: 0.8px; text-transform: uppercase; }
+  input, select { font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--black); background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 7px; padding: 10px 14px; transition: all 0.15s; outline: none; width: 100%; }
+  input:focus, select:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 3px rgba(245,195,0,0.12); }
+  input::placeholder { color: var(--gray-400); }
+  .hint { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  .preview-card { background: var(--black); border-radius: var(--radius); padding: 24px 22px; margin-bottom: 20px; border: 1px solid #333; }
+  .preview-label { font-size: 10px; font-weight: 600; color: var(--yellow); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .preview-stat { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.08); }
+  .preview-stat-label { font-size: 9px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .preview-stat-value { font-size: 16px; font-weight: 700; color: var(--white); font-family: 'DM Mono', monospace; }
+  .preview-stat-value.green { color: #66BB6A; }
+  .preview-stat-value.red { color: #EF5350; }
+  .preview-stat-value.yellow { color: var(--yellow); }
+  .btn-generate { width: 100%; background: var(--yellow); color: var(--black); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; padding: 16px; border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-generate:hover { background: var(--yellow-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(245,195,0,0.3); }
+  .btn-generate svg { width: 18px; height: 18px; }
+  .autofill-badge { font-size: 10px; background: #e8f5e9; color: #2e7d32; border-radius: 4px; padding: 2px 7px; font-weight: 600; letter-spacing: 0.5px; display: inline-block; margin-top: 4px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <div class="logo-circle">PEARL</div>
+    <div class="logo-text">PEARL MEDIA</div>
+  </div>
+  <div class="nav-right">
+    <a href="/venues" class="nav-link">⚙ Manage Venues</a>
+    <div class="nav-badge">Report Generator</div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-title">Campaign Delivery Report</div>
+  <div class="page-sub">Fill in the campaign details below and click Generate to download the PDF.</div>
+
+  <form action="/generate" method="POST" id="reportForm">
+
+    <div class="card">
+      <div class="card-header"><div class="card-header-dot"></div><h2>Campaign Information</h2></div>
+      <div class="card-body">
+        <div class="field-grid">
+          <div class="field full">
+            <label>Campaign Name</label>
+            <input type="text" name="campaign_name" placeholder='e.g. "Applecard and Airpods"' required oninput="updatePreview()">
+          </div>
+          <div class="field full">
+            <label>Venue</label>
+            <select name="venue_select" onchange="onVenueChange(this)">
+              <option value="">Select venue...</option>
+              {% for v in venues %}
+              <option value="{{ loop.index0 }}" data-plays="{{ v.plays_per_day }}" data-impressions="{{ v.impressions }}" data-name="{{ v.name }}" data-fullname="{{ v.full_name }}">{{ v.name }} — {{ v.full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <input type="hidden" name="venue_name" id="venue_name_input">
+          <input type="hidden" name="venue_full_name" id="venue_full_name_input">
+          <div class="field">
+            <label>Start Date</label>
+            <input type="date" name="start_date" required oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>End Date</label>
+            <input type="date" name="end_date" required oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>Delivered Start Date</label>
+            <input type="date" name="delivered_start_date" required oninput="updatePreview()">
+            <span class="hint">Actual delivery start from Broadsign</span>
+          </div>
+          <div class="field">
+            <label>Delivered End Date</label>
+            <input type="date" name="delivered_end_date" required oninput="updatePreview()">
+            <span class="hint">Actual delivery end from Broadsign</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-header-dot"></div><h2>Contract Details</h2></div>
+      <div class="card-body">
+        <div class="field-grid">
+          <div class="field">
+            <label>Number of Ad Spots</label>
+            <select name="ad_spots" required onchange="updatePlaysForSpots(); updatePreview();">
+              <option value="">Select...</option>
+              <option value="0.5">0.5 (Half Spot)</option>
+              <option value="1" selected>1 (Full Spot)</option>
+              <option value="2">2 (Double Spot)</option>
+              <option value="3">3 Spots</option>
+              <option value="4">4 Spots</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Guaranteed Plays / Day</label>
+            <input type="number" name="guaranteed_plays_per_day" id="plays_input" placeholder="Auto-fills from venue" required oninput="updatePreview()">
+            <span class="autofill-badge" id="plays-badge" style="display:none">✓ Auto-filled</span>
+          </div>
+          <div class="field full">
+            <label>Contracted Impressions (0+)</label>
+            <input type="text" name="contracted_impressions" id="impressions_input" placeholder="Auto-fills from venue" required oninput="updatePreview()">
+            <span class="autofill-badge" id="imp-badge" style="display:none">✓ Auto-filled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-header-dot"></div><h2>Actual Delivery</h2></div>
+      <div class="card-body">
+        <div class="field-grid single">
+          <div class="field">
+            <label>Total Delivered Plays</label>
+            <input type="text" name="delivered_plays" placeholder="e.g. 73,127" required oninput="updatePreview()">
+            <span class="hint">Pull this number from Broadsign</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-label">⚡ Live Preview</div>
+      <div class="preview-grid">
+        <div class="preview-stat"><div class="preview-stat-label">Contracted Plays</div><div class="preview-stat-value yellow" id="prev-contracted">—</div></div>
+        <div class="preview-stat"><div class="preview-stat-label">Delivered Plays</div><div class="preview-stat-value" id="prev-delivered">—</div></div>
+        <div class="preview-stat"><div class="preview-stat-label">% Delivery</div><div class="preview-stat-value" id="prev-pct">—</div></div>
+        <div class="preview-stat"><div class="preview-stat-label">Net Plays</div><div class="preview-stat-value" id="prev-net">—</div></div>
+        <div class="preview-stat"><div class="preview-stat-label">Contracted Impr.</div><div class="preview-stat-value yellow" id="prev-c-imp">—</div></div>
+        <div class="preview-stat"><div class="preview-stat-label">Delivered Impr.</div><div class="preview-stat-value" id="prev-d-imp">—</div></div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-generate">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Generate & Download PDF
+    </button>
+  </form>
+</div>
+
+<script>
+let basePlaysPerDay = 0;
+
+function onVenueChange(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt.value) return;
+  basePlaysPerDay = parseFloat(opt.dataset.plays);
+  const imp = opt.dataset.impressions;
+  const name = opt.dataset.name;
+  document.getElementById('venue_name_input').value = name;
+  document.getElementById('venue_full_name_input').value = opt.dataset.fullname;
+  document.getElementById('impressions_input').value = Number(imp).toLocaleString();
+  document.getElementById('plays-badge').style.display = 'inline-block';
+  document.getElementById('imp-badge').style.display = 'inline-block';
+  updatePlaysForSpots();
+  updatePreview();
+}
+
+function updatePlaysForSpots() {
+  if (!basePlaysPerDay) return;
+  const spots = parseFloat(document.querySelector('[name=ad_spots]').value) || 1;
+  document.getElementById('plays_input').value = Math.round(basePlaysPerDay * spots);
+}
+function fmtNum(n) { if (isNaN(n)||!isFinite(n)) return '—'; return Math.round(n).toLocaleString(); }
+function fmtPct(p) { if (isNaN(p)||!isFinite(p)) return '—'; return Math.round(p*100)+'%'; }
+function parseNum(s) { return parseFloat((s||'').replace(/,/g,''))||0; }
+function daysBetween(s,e) { if(!s||!e) return 0; return Math.round((new Date(e)-new Date(s))/86400000)+1; }
+function updatePreview() {
+  const spots = parseFloat(document.querySelector('[name=ad_spots]').value)||0;
+  const playsPerDay = parseNum(document.getElementById('plays_input').value);
+  const baseImpr = parseNum(document.getElementById('impressions_input').value);
+  const delivered = parseNum(document.querySelector('[name=delivered_plays]').value);
+  const days = daysBetween(document.querySelector('[name=start_date]').value, document.querySelector('[name=end_date]').value);
+  const contracted = playsPerDay*days*spots;
+  const contractedImpr = baseImpr*spots;
+  const pct = contracted>0 ? delivered/contracted : 0;
+  const deliveredImpr = pct*contractedImpr;
+  const net = delivered-contracted;
+  document.getElementById('prev-contracted').textContent = contracted>0 ? fmtNum(contracted) : '—';
+  document.getElementById('prev-delivered').textContent = delivered>0 ? fmtNum(delivered) : '—';
+  const pctEl = document.getElementById('prev-pct');
+  pctEl.textContent = contracted>0&&delivered>0 ? fmtPct(pct) : '—';
+  pctEl.className = 'preview-stat-value '+(pct>=1?'green':pct>0?'red':'');
+  const netEl = document.getElementById('prev-net');
+  netEl.textContent = contracted>0&&delivered>0 ? (net>=0?'+':'')+fmtNum(net) : '—';
+  netEl.className = 'preview-stat-value '+(net>=0?'green':'red');
+  document.getElementById('prev-c-imp').textContent = contractedImpr>0 ? fmtNum(contractedImpr) : '—';
+  document.getElementById('prev-d-imp').textContent = deliveredImpr>0 ? fmtNum(deliveredImpr) : '—';
+}
+</script>
+</body>
+</html>
